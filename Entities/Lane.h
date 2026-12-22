@@ -18,7 +18,27 @@ class Lane {
     Queue<NC*> NC_Queue;
     Queue<FV*> FV_Queue;
 
-    Queue<NC*> Cancelled_NC_Queue;
+    void PromoteToEV(Vehicle* v) {
+        EV* ev= new EV(v->GetID(),v->getAT(),v->getXD(),v->getINT(),v->getLN(),0);
+        ev->inheritStateFrom(v);
+        EV_Queue.enqueue(ev,ev->CalculatePriorityScore());
+        delete v;
+    }
+
+    template <typename T>
+    T* TakeFrom(Queue<T*>& queue,int vehicleID) {
+        Queue<T*> others;
+        T* found= nullptr;
+        T* v= nullptr;
+        while (queue.dequeue(v)) {
+            if (v->GetID()==vehicleID) found= v;
+            else others.enqueue(v);
+        }
+        while (others.dequeue(v)) {
+            queue.enqueue(v);
+        }
+        return found;
+    }
 
  public:
     Lane(int id) : LaneID(id),TotalVehicles(0) {}
@@ -193,11 +213,8 @@ class Lane {
         PT* pt= nullptr;
         while (PT_Queue.dequeue(pt)) {
             if (pt->getWT() >MaxWait) {
-                EV* newEV= new EV(pt->GetID(),pt->getAT(),pt->getXD(),pt->getINT(),pt->getLN(),0);
-                int score= newEV->CalculatePriorityScore();
-                EV_Queue.enqueue(newEV,score);
-                delete pt;
-                cout<<"Time"<<CurrentTime<<":PT"<<newEV->GetID()<<"promoted"<<endl;
+                cout<<"Time"<<CurrentTime<<":PT"<<pt->GetID()<<"promoted"<<endl;
+                PromoteToEV(pt);
             }
             else {
                 tempQ.enqueue(pt);
@@ -215,6 +232,7 @@ class Lane {
         while (NC_Queue.dequeue(nc)) {
             if (nc->getWT() > CancelTime) {
                 if (cancelledList) cancelledList->enqueue(nc); 
+                TotalVehicles--;
                 cout<<"Time:Vehicle"<<nc->GetID()<<"cancelled"<<endl;
             }
             else {
@@ -246,7 +264,7 @@ class Lane {
             tempEV.enqueue(ev);
         }
         while (tempEV.dequeue(ev)) {
-            EV_Queue.enqueue(ev,(100000 - ev->getAT()));
+            EV_Queue.enqueue(ev,ev->CalculatePriorityScore());
         }
 
         Queue<PT*> tempPT;
@@ -312,28 +330,19 @@ class Lane {
     }
 
 
-    bool RemoveVehicle(int vehicleID) {
-        Queue<NC*> tempQueue;
-        bool found= false;
-        NC* v= nullptr;
+    // Takes a normal car out of the lane, or returns nullptr if it is not waiting here.
+    NC* RemoveVehicle(int vehicleID) {
+        NC* removed= TakeFrom(NC_Queue,vehicleID);
+        if (removed) TotalVehicles--;
+        return removed;
+    }
 
-        while (NC_Queue.dequeue(v)) {
-            if (v->GetID()==vehicleID) {
-                found= true;
-                if (v) {
-                    Cancelled_NC_Queue.enqueue(v);
-                }
-            }
-            else {
-                tempQueue.enqueue(v);
-            }
-        }
-
-        while (tempQueue.dequeue(v)) {
-            NC_Queue.enqueue(v);
-        }
-
-        return found;
+    bool PromoteVehicle(int vehicleID) {
+        Vehicle* v= TakeFrom(NC_Queue,vehicleID);
+        if (!v) v= TakeFrom(PT_Queue,vehicleID);
+        if (!v) return false;
+        PromoteToEV(v);
+        return true;
     }
 
     int getEVCount() const {

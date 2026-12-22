@@ -18,9 +18,6 @@ public:
     void Execute(Organizer* pOrg) override {
         cout<<"Time"<<Time<<": Executing Cancel Request for Vehicle"<<ID<<endl;
 
-        Intersection* inter= pOrg->getIntersection(ID);
-        if (inter) {
-            cout<<"(Signal sent to Intersection to remove vehicle"<<ID<< endl;
-        }
+        pOrg->CancelVehicle(ID);
     }
 };

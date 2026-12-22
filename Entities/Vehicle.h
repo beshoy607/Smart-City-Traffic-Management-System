@@ -14,6 +14,7 @@ protected:
     int LN;
     int CT;
     int BrokenDuration;
+    bool BrokeDown;
     int consecutive_blocks;
 public:
     Vehicle(int id,const string& type,int arrivalTime,int crossingDuration,int intersection,int lane) {
@@ -26,6 +27,7 @@ public:
         WT= 0;
         CT= 0;
 		BrokenDuration= 0;
+        BrokeDown= false;
 		consecutive_blocks= 0;
     }
 
@@ -56,6 +58,9 @@ public:
     int getINT() const { 
         return INT; 
     }
+    void setINT(int intersection) {
+        INT= intersection;
+    }
     int getLN() const {
         return LN; 
     }
@@ -73,6 +78,18 @@ public:
 
     void breakDown(int duration) {
         BrokenDuration = duration;
+        BrokeDown= true;
+    }
+
+    // Used when a waiting vehicle is promoted: it keeps the time it has already waited.
+    void inheritStateFrom(const Vehicle* other) {
+        WT= other->WT;
+        BrokenDuration= other->BrokenDuration;
+        BrokeDown= other->BrokeDown;
+    }
+
+    bool hasBrokenDown() const {
+        return BrokeDown;
     }
 
     void decrementBrokenTime() {

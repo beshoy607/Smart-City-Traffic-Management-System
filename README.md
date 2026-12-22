@@ -9,10 +9,11 @@ The program reads a city and a list of timed events from a text file, then advan
 - Each intersection has five lanes, and one lane has the green light at a time.
 - A lane chooses its next vehicle by priority: emergency, then public transport, freight, and normal cars.
 - Vehicles that wait too long are promoted (public transport) or cancelled (normal cars).
-- Lanes can be blocked. A vehicle arriving at a blocked lane is sent to the neighbouring intersection with the fewest emergency vehicles waiting.
+- The input file can also cancel a normal car, or promote a normal car or public transport vehicle to emergency priority.
+- Lanes can be blocked. A vehicle arriving at a blocked lane is sent to the neighbouring intersection with the fewest emergency vehicles waiting, or cancelled if no neighbour has that lane open.
 - Vehicles can break down at random.
 
-At the end, it writes each vehicle's times and a summary to an output file.
+The run ends when every vehicle has crossed or been cancelled. The program then writes each vehicle's times and a summary to an output file.
 
 ## Run it
 
@@ -51,11 +52,6 @@ Types: `EV` emergency, `PT` public transport, `FV` freight, `NC` normal car.
 | `Events/` | Arrival, cancel, promote and traffic events |
 | `Lists/` | Active, completed, cancelled and blocked lists |
 | `System/` | The simulation loop and the console interface |
-
-## Known issues
-
-- Only emergency vehicles currently enter the simulation. The input reader and `ArrivalEvent` use different codes for the vehicle types, so the other types are skipped.
-- A run stops after 50 time steps, and can stop earlier while vehicles are still waiting at the first intersection.
 
 ## Team
 

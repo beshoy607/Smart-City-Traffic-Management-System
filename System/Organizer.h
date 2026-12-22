@@ -118,7 +118,7 @@ public:
 
                 Intersection* neighborInter= getIntersection(neighborID);
 
-                if (neighborInter) {
+                if (neighborInter && !neighborInter->isLaneBlocked(v->getLN())) {
                     int evCount= neighborInter->getTotalEVQueueSize();
 
                     if (evCount < minEVs) {
@@ -130,12 +130,36 @@ public:
         }
 
         if (bestNeighborID == -1) {
-            bestNeighborID = neighbors->Peek();
+            cout<<"[REROUTE FAIL] No open lane near Int"<<currentID<<" for Vehicle"<<v->GetID()<<endl;
+            cancelled.addVehicle(v);
+            return;
         }
 
         cout<<"[SMART REROUTE] Vehicle"<<v->GetID()<<"(Int"<<currentID<<") rerouting to Int "<<bestNeighborID<<"(EV Load:"<<minEVs<<")"<<endl;
 
-        finished.addVehicle(v);
+        v->setINT(bestNeighborID);
+        getIntersection(bestNeighborID)->AddVehicleToLane(v);
+    }
+
+    // Only normal cars can be cancelled.
+    void CancelVehicle(int vehicleID) {
+        for (int i= 0;i< NumIntersections;++i) {
+            Vehicle* v= Intersections[i]->RemoveVehicle(vehicleID);
+            if (v) {
+                cancelled.addVehicle(v);
+                return;
+            }
+        }
+        cout<<"[INFO] Vehicle"<<vehicleID<<"is not a waiting normal car; nothing cancelled"<<endl;
+    }
+
+    void PromoteVehicle(int vehicleID) {
+        for (int i= 0;i< NumIntersections;++i) {
+            if (Intersections[i]->PromoteVehicle(vehicleID)) {
+                return;
+            }
+        }
+        cout<<"[INFO] Vehicle"<<vehicleID<<"is not waiting; nothing promoted"<<endl;
     }
 
     void Step() {
@@ -198,7 +222,7 @@ public:
             return false;
         }
 
-        for (int i= 1; i < NumIntersections; ++i) {
+        for (int i= 0; i < NumIntersections; ++i) {
             if (Intersections[i] && !Intersections[i]->IsEmpty()) {
                 return false;
             }

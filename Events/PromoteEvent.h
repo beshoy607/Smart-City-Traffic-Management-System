@@ -12,5 +12,6 @@ public:
 
     void Execute(Organizer* pOrg) override {
         cout<<"Executing Promotion for Vehicle" <<ID<<endl;
+        pOrg->PromoteVehicle(ID);
     }
 };

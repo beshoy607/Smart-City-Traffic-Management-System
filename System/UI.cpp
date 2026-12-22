@@ -59,7 +59,7 @@ void UI::ReadInputFile(string filename) {
 
             inputFile >> vType >> time >> id >> inter >> lane >> xd;
 
-            if (vType=="E") {
+            if (vType=="EV") {
                 inputFile>>prio;
             }
 
@@ -163,6 +163,7 @@ void UI::OutputStatsFile(string filename) {
         outFile << endl;
 
         totalFinished++;
+        if (v->hasBrokenDown()) totalBroken++;
         sumWait += v->getWT();
 
         if (v->getWT() > maxWT) {
@@ -195,6 +196,7 @@ void UI::OutputStatsFile(string filename) {
         }
 
         totalCancelled++;
+        if (v->hasBrokenDown()) totalBroken++;
         delete v;
     }
 

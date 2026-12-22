@@ -38,7 +38,7 @@ int main() {
     cin >> mode;
 
 
-    int maxTimesteps = 50; 
+    int maxTimesteps = 1000; // safety limit; the run normally ends when every vehicle is done
 
     while (maxTimesteps--) {
         if (mode != 3) {

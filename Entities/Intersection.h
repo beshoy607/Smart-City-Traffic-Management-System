@@ -151,13 +151,27 @@ public:
         }
     }
 
-    bool RemoveVehicle(int vehicleID) {
+    NC* RemoveVehicle(int vehicleID) {
         for (int i= 0;i< 5;++i) {
-            if (lanes[i] && lanes[i]->RemoveVehicle(vehicleID)) {
+            NC* removed= lanes[i] ? lanes[i]->RemoveVehicle(vehicleID) : nullptr;
+            if (removed) {
+                return removed;
+            }
+        }
+        return nullptr;
+    }
+
+    bool PromoteVehicle(int vehicleID) {
+        for (int i= 0;i< 5;++i) {
+            if (lanes[i] && lanes[i]->PromoteVehicle(vehicleID)) {
                 return true;
             }
         }
         return false;
+    }
+
+    bool isLaneBlocked(int laneID) const {
+        return laneID >= 1 && laneID <= 5 && blockedLanes[laneID - 1];
     }
 
     void SetLaneBlockage(int laneID, bool status, int duration) {
